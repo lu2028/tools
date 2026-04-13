@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>买车砍价决策器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 14px;
+    }
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      font-size: 22px;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+    .subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+    .field {
+      margin-bottom: 13px;
+    }
+    .field label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+    }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      height: 46px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-secondary { background: #eef2ff; color: #1d4ed8; }
+    .badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .good { background: #dcfce7; color: #166534; }
+    .mid { background: #fef3c7; color: #92400e; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kv {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .kv .k {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .kv .v {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .hero {
+      background: #111827;
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .hero .k {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .hero .big {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .advice, .script, .checklist {
+      margin-top: 12px;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .advice.good { background: #ecfdf5; color: #166534; }
+    .advice.mid { background: #fffbeb; color: #92400e; }
+    .advice.bad { background: #fef2f2; color: #991b1b; }
+    .script {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .checklist {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+    }
+    .mini-note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+    .error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .pill {
+      font-size: 12px;
+      background: #f3f4f6;
+      color: #374151;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    @media (max-width: 380px) {
+      .kv .v { font-size: 19px; }
+      .hero .big { font-size: 24px; }
+      .title h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <div class="icon">💬</div>
+      <div>
+        <h1>买车砍价决策器</h1>
+        <div class="subtitle">手机版 · 自动判断该不该签 · 给你现场话术</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>输入信息</h2>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="currentPrice">当前报价</label>
+          <input id="currentPrice" type="number" inputmode="decimal" placeholder="例：170000" value="170000" />
+        </div>
+        <div class="field">
+          <label for="targetPrice">你的目标价</label>
+          <input id="targetPrice" type="number" inputmode="decimal" placeholder="例：160000" value="160000" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="acceptablePrice">你的可签价</label>
+          <input id="acceptablePrice" type="number" inputmode="decimal" placeholder="例：163000" value="163000" />
+        </div>
+        <div class="field">
+          <label for="giftValue">赠品实际价值</label>
+          <input id="giftValue" type="number" inputmode="decimal" placeholder="例：1500" value="1500" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="financeFee">金融/杂费</label>
+          <input id="financeFee" type="number" inputmode="decimal" placeholder="没有就填0" value="0" />
+        </div>
+        <div class="field">
+          <label for="hasCar">是否有现车</label>
+          <select id="hasCar">
+            <option value="no" selected>没有现车</option>
+            <option value="yes">有现车</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="loanBind">是否强制贷款</label>
+          <select id="loanBind">
+            <option value="no" selected>不强制</option>
+            <option value="yes">强制贷款</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="contractReady">条款能否写合同</label>
+          <select id="contractReady">
+            <option value="yes" selected>可以写</option>
+            <option value="no">不愿意写</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">备注（可选）</label>
+        <textarea id="notes" placeholder="例：540影像、副厂、需订车半个月、全款等">全款，无现车，需订车半个月</textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="resetDemo()">恢复示例</button>
+        <button class="btn-primary" onclick="calc()">开始判断</button>
+      </div>
+
+      <div class="mini-note">逻辑：先算真实净价，再看是否进入你的可签区间，再叠加贷款、合同、现车等风险。</div>
+    </div>
+
+    <div class="card">
+      <h2>判断结果 <span id="decisionBadge" class="badge mid">继续砍价</span></h2>
+      <div id="errorBox" class="error" style="display:none;"></div>
+
+      <div class="kv-grid">
+        <div class="kv">
+          <div class="k">表面报价</div>
+          <div class="v" id="outCurrent">-</div>
+        </div>
+        <div class="kv">
+          <div class="k">真实净价</div>
+          <div class="v" id="outNet">-</div>
+        </div>
+        <div class="kv">
+          <div class="k">距目标价</div>
+          <div class="v" id="outToTarget">-</div>
+        </div>
+        <div class="kv">
+          <div class="k">距可签价</div>
+          <div class="v" id="outToAccept">-</div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="k">建议动作</div>
+        <div class="big" id="mainAction">-</div>
+        <div class="k">成交位置判断</div>
+        <div class="big" id="zoneText">-</div>
+      </div>
+
+      <div id="adviceBox" class="advice mid">-</div>
+
+      <div class="script">
+        <strong>现场建议话术</strong><br>
+        <span id="scriptText">-</span>
+      </div>
+
+      <div class="checklist">
+        <strong>签单前最后检查</strong>
+        <div id="checkText" style="margin-top:8px;">-</div>
+      </div>
+
+      <div class="pill-row" id="riskPills"></div>
+    </div>
+  </div>
+
+  <script>
+    function num(id) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? v : 0;
+    }
+    function text(id) {
+      return document.getElementById(id).value;
+    }
+    function money(n) {
+      const sign = n < 0 ? "-" : "";
+      return sign + "¥ " + Math.abs(Math.round(n)).toLocaleString("zh-CN");
+    }
+    function setText(id, val) {
+      document.getElementById(id).textContent = val;
+    }
+    function addPill(txt) {
+      const el = document.createElement("span");
+      el.className = "pill";
+      el.textContent = txt;
+      document.getElementById("riskPills").appendChild(el);
+    }
+
+    function calc() {
+      const current = num("currentPrice");
+      const target = num("targetPrice");
+      const acceptable = num("acceptablePrice");
+      const gift = num("giftValue");
+      const fee = num("financeFee");
+      const hasCar = text("hasCar");
+      const loanBind = text("loanBind");
+      const contractReady = text("contractReady");
+
+      const errorBox = document.getElementById("errorBox");
+      const pills = document.getElementById("riskPills");
+      pills.innerHTML = "";
+
+      if (!(current > 0 && target > 0 && acceptable > 0)) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "请先输入正确的价格。";
+        return;
+      }
+      errorBox.style.display = "none";
+
+      const netPrice = current + fee - gift;
+      const toTarget = netPrice - target;
+      const toAccept = netPrice - acceptable;
+
+      let score = 0;
+      if (toAccept <= 0) score += 3;
+      else if (toAccept <= 3000) score += 2;
+      else if (toAccept <= 8000) score += 1;
+
+      if (loanBind === "yes") {
+        score -= 2;
+        addPill("强制贷款");
+      } else {
+        addPill("不强制贷款");
+      }
+
+      if (contractReady === "no") {
+        score -= 2;
+        addPill("条款不愿写合同");
+      } else {
+        score += 1;
+        addPill("条款可写合同");
+      }
+
+      if (hasCar === "no") {
+        score += 1;
+        addPill("无现车，你更有主动权");
+      } else {
+        addPill("有现车");
+      }
+
+      if (fee > 0) addPill("有额外费用");
+      if (gift > 0) addPill("赠品折算已计入");
+
+      let action = "";
+      let zone = "";
+      let badge = "";
+      let cls = "";
+      let advice = "";
+      let script = "";
+
+      if (score >= 4 && toAccept <= 0) {
+        action = "可以签";
+        zone = "已进入你的可签区间";
+        badge = "可以签";
+        cls = "good";
+        advice = "真实净价已经进入你的执行区，只要条款能写进合同、没有新增费用，这单可以下。不要为了最后几百块反复拉扯。";
+        script = "这个价格如果全包落地、条款写合同，我今天就定。";
+      } else if (score >= 1) {
+        action = "继续砍价";
+        zone = "接近成交区，还差最后一刀";
+        badge = "继续砍价";
+        cls = "mid";
+        advice = "现在已经接近成交边缘，但还没有完全进入你的舒服区。重点再压 1000–3000，或者把赠品换成现金优惠。";
+        script = "我预算就到这里，做得到我今天定；做不到我再等等。";
+      } else {
+        action = "先别签";
+        zone = "风险偏高，不要急着进场";
+        badge = "先别签";
+        cls = "bad";
+        advice = "当前方案要么价格没到位，要么附加条件太多。先不主动，等销售回头，或者要求把条款写清后再谈。";
+        script = "这个条件我先不定，等价格和条款都到位了我再来。";
+      }
+
+      if (loanBind === "yes" && contractReady === "no") {
+        action = "走人观察";
+        zone = "典型高风险组合";
+        badge = "走人观察";
+        cls = "bad";
+        advice = "既强制贷款又不愿写合同，这种组合风险很高。即便表面价格不错，也容易后面反杀。";
+        script = "这个方案我先不考虑，后面条件清楚了你再联系我。";
+      }
+
+      setText("outCurrent", money(current));
+      setText("outNet", money(netPrice));
+      setText("outToTarget", money(toTarget));
+      setText("outToAccept", money(toAccept));
+      setText("mainAction", action);
+      setText("zoneText", zone);
+
+      const badgeEl = document.getElementById("decisionBadge");
+      badgeEl.textContent = badge;
+      badgeEl.className = "badge " + cls;
+
+      const adviceEl = document.getElementById("adviceBox");
+      adviceEl.className = "advice " + cls;
+      adviceEl.textContent = advice;
+
+      setText("scriptText", script);
+
+      const checklist = [
+        "1. 价格是否全包落地，无额外费用",
+        "2. 发票是否按成交价开具",
+        "3. 赠品/540品牌/质保是否写进合同",
+        "4. 是否全款购买、无金融服务费",
+        "5. 车源日期、提车时间、订金条款是否写清"
+      ];
+      document.getElementById("checkText").innerHTML = checklist.join("<br>");
+    }
+
+    function resetDemo() {
+      document.getElementById("currentPrice").value = "170000";
+      document.getElementById("targetPrice").value = "160000";
+      document.getElementById("acceptablePrice").value = "163000";
+      document.getElementById("giftValue").value = "1500";
+      document.getElementById("financeFee").value = "0";
+      document.getElementById("hasCar").value = "no";
+      document.getElementById("loanBind").value = "no";
+      document.getElementById("contractReady").value = "yes";
+      document.getElementById("notes").value = "全款，无现车，需订车半个月";
+      calc();
+    }
+
+    calc = calc;
+    resetDemo();
+  </script>
+</body>
+</html>
